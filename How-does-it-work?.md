@@ -24,7 +24,7 @@ Let's take a closer look
 Line 1 marks this class as a RestController. Spring will scan this class for mappings and registers them. Line 2 defines the mapping for this Controller. All mappings defined in this controller will be relative to the controller mapping. We'll come back to this later. This Controller doesn't perform any logic, that's delegated to a Service. Those services only have to be instatiated once, with we leave up to Spring. The `@Autowired` annotation takes care of binding the right service instances, similar to a Singleton design pattern. This is Spring magic, fully understanding how this works is out of scope. 
 
 Let's find the method responsible for user registration.
-```
+```java
 14    @RequestMapping(method = RequestMethod.POST)
 15    public ResponseEntity<?> add(HttpServletRequest request, @Validated @RequestBody UserDTO input) {
           (...)
@@ -37,7 +37,7 @@ The second parameter is a lot more common. It's annotated by `@Validated` and `@
 
 The [UserDTO](https://github.com/AreaFiftyLAN/lancie-api/blob/master/src/main/java/ch/wisv/areafiftylan/users/model/UserDTO.java) stands for Data Transfer Object. It's a Java representation of the incoming data. In our case, the front-end sends a JSON requestbody. All the fields in this JSON are also present in the DTO, allowing easy handling in our Java classes. 
 
-```
+```java
 1 public class UserDTO {
 2 
 3     @NotEmpty
@@ -56,7 +56,7 @@ The [UserDTO](https://github.com/AreaFiftyLAN/lancie-api/blob/master/src/main/ja
 It's a very simple class containing 3 annotated fields. The `@Getter` annotation is a Lombok annotation, which will automatically generates a getter for this field. The two `@NotEmpty` annotations are constraints, meaning this field can not be empty. Because we have a `@Validated` annotation in our Controller, an empty field here will cause an exception. The `orderId` field is present here in case the User registers after creating an Order, so we can link the Order to the newly registered User. 
 
 Back to our method
-```
+```java
 14    @RequestMapping(method = RequestMethod.POST)
 15    public ResponseEntity<?> add(HttpServletRequest request, @Validated @RequestBody UserDTO input) {
 16        User save = userService.create(input, request);
