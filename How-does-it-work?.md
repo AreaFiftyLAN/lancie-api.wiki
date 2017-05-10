@@ -5,7 +5,7 @@ This page describes everything that's involved when a user registers for our web
 All accepted mappings have to be defined in a Controller. If there's a controller that registered a request, Spring forwards the request to that Controller. The controller that's responsible for our User registration is the UserRestController, located here: https://github.com/AreaFiftyLAN/lancie-api/blob/master/src/main/java/ch/wisv/areafiftylan/users/controller/UserRestController.java
 
 Let's take a closer look
-```
+```java
 1 @RestController
 2 @RequestMapping("/users")
 3 public class UserRestController {
