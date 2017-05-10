@@ -27,6 +27,38 @@ Let's find the method responsible for user registration.
 ```
 14    @RequestMapping(method = RequestMethod.POST)
 15    public ResponseEntity<?> add(HttpServletRequest request, @Validated @RequestBody UserDTO input) {
+          (...)
+25    }
+```
+As you can see, line 14 contains another `@RequestMapping` annotation. In this case, no value is assigned, but as the class is mapped to "/users", this mapping inherits that. This means that a `POST` request to "/users" is handled by this Controller method.
+
+Moving on to the method signature in line 15. The return object `ResponseEntity<?>` represents the JSON object we're returning to the frontend. The `?`means it can contain an object that will be converted to JSON. More on this later. This method is named `add`, but this doesn't really matter as the RequestMapping takes care of the calling. The method has 2 parameters. Spring allows for some binding of these parameters, somewhat similar to the `@Autowired` annotation. The first parameter is the "raw" http request, which we need later on to put the correct URL in the registration mail. 
+The second parameter is a lot more common. It's annotated by `@Validated` and `@RequestBody`. `@Validated` means that the constraints present in the `UserDTO` class are enforced and thrown an exception when violated. `@RequestBody` means that the requestbody will be mapped on the `UserDTO` class. We will now go into more detail on this `UserDTO` class.
+
+The [UserDTO](https://github.com/AreaFiftyLAN/lancie-api/blob/master/src/main/java/ch/wisv/areafiftylan/users/model/UserDTO.java) stands for Data Transfer Object. It's a Java representation of the incoming data. In our case, the front-end sends a JSON requestbody. All the fields in this JSON are also present in the DTO, allowing easy handling in our Java classes. 
+
+```
+1 public class UserDTO {
+2 
+3     @NotEmpty
+4     @Getter
+5     private String username = "";
+6 
+7     @NotEmpty
+8     @Getter
+9     private String password = "";
+10
+11    @Getter
+12    private Long orderId;
+}
+```
+
+It's a very simple class containing 3 annotated fields. The `@Getter` annotation is a Lombok annotation, which will automatically generates a getter for this field. The two `@NotEmpty` annotations are constraints, meaning this field can not be empty. Because we have a `@Validated` annotation in our Controller, an empty field here will cause an exception. The `orderId` field is present here in case the User registers after creating an Order, so we can link the Order to the newly registered User. 
+
+Back to our method
+```
+14    @RequestMapping(method = RequestMethod.POST)
+15    public ResponseEntity<?> add(HttpServletRequest request, @Validated @RequestBody UserDTO input) {
 16        User save = userService.create(input, request);
 17
 18        // Create headers to set the location of the created User object.
@@ -38,19 +70,5 @@ Let's find the method responsible for user registration.
 24                "User successfully created at " + httpHeaders.getLocation(), save);
 25    }
 ```
-As you can see, line 14 contains another `@RequestMapping` annotation. In this case, no value is assigned, but as the class is mapped to "/users", this mapping inherits that. This means that a `POST` request to "/users" is handled by this Controller method.
 
-Moving on to the method signature in line 15. The return object `ResponseEntity<?>` represents the JSON object we're returning to the frontend. The `?`means it can contain an object that will be converted to JSON. More on this later. This method is named `add`, but this doesn't really matter as the RequestMapping takes care of the calling. The method has 2 parameters. Spring allows for some binding of these parameters, somewhat similar to the `@Autowired` annotation.
-
-## Controller
-The controller is responsible for handling all user requests. Annotated with `@RestController`, Spring recognizes Controller classes and indexes all methods that have requested a mapping. 
-
-Such a mapping method is easily defined by the `@RequestMapping` annotation. It requires two parameters. 
-The `value` parameter specifies the path, while the `method` parameter specifies which type of HttpRequest should be handled. 
-
-Let's say I want a list of all users in the database. In the UserRestController class, I can create a method with the `@RequestMapping(value = "/users", method = HttpRequest.GET)`. This means that all GET requests on the /users url will be handled by this method. 
-
-The Controller is simply a class that sends the requests to their right destination. It is not supposed to contain any logic i.e. it should not actually do something with the data from the request but passing it on. Everything else is handled by a Service, which we will discuss next
-
-## Service
-The servicelayer is an extra layer which is responsible for actually dealing with the request. It turns a request object (DTO: Data Transfer Object) into a domain object, or a model. 
+The first line of our method (16) is a call to the UserService. We use Services for all our logic. The Controller is only responsible for Request handling and optional security/authorization (more on that later)
