@@ -3,7 +3,7 @@ To test the entire chain from making a HTTP Request to retrieving it from the da
 
 It comes down to the following:
 
-1. Create your class with these annotations:
+1. Create your class with these annotations
 ```java
 @RunWith(SpringJUnit4ClassRunner.class)
 @SpringApplicationConfiguration(classes = Application.class)
@@ -18,7 +18,7 @@ private UserRepository userRepository;
 private RestTemplate restTemplate = new TestRestTemplate();
 ```
 
-2. Build your RequestBody:
+2. Build your RequestBody
 ```java
 Map<String, Object> requestBody = new HashMap<String, Object>();
 requestBody.put("username", "testUser1");
